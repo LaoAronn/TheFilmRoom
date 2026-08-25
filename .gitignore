@@ -1,0 +1,4 @@
+*.toe.bak
+*.tmp
+touchdesigner/media/
+touchdesigner/cache/
