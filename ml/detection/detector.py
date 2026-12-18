@@ -1,23 +1,24 @@
-from inference import get_model
-import supervision as sv
+import cv2
 
 from ml.config import PipelineConfig
+from ml.detection.detector import PlayerDetector
 
 
-class PlayerDetector:
+def main():
+    config = PipelineConfig()
+    detector = PlayerDetector(config)
 
-    def __init__(self, config: PipelineConfig):
-        self.config = config
+    cap = cv2.VideoCapture("data/raw/input.mp4")
+    success, frame = cap.read()
+    cap.release()
 
-        self.model = get_model(
-            model_id=config.player_detection_model_id,
-            api_key=config.roboflow_api_key
-        )
+    if not success:
+        raise RuntimeError("Could not read video")
 
-    def detect(self, frame):
-        result = self.model.infer(
-            frame,
-            confidence=self.config.detection_confidence
-        )[0]
+    detections = detector.detect(frame)
 
-        return sv.Detections.from_inference(result)
+    print(detections)
+
+
+if __name__ == "__main__":
+    main()
